@@ -1,70 +1,280 @@
-<html>
+<!DOCTYPE html>
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Генератор паролей на Python</title>
-     <style>
-        body {
-            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); /* Градиентный фон */
-            color: #333333;                                /* Темный текст */
-            font-family: 'Segoe UI', Roboto, sans-serif;     /* Современный шрифт */
-            display: flex;                                   /* Флексбокс для центрирования */
-            justify-content: center;                         /* Центр по горизонтали */
-            align-items: center;                             /* Центр по вертикали */
-            height: 100vh;                                   /* Высота на весь экран */
-            margin: 0;                                       /* Убираем отступы */
+    <style>
+        /* СБРОС СТИЛЕЙ (чтобы разные браузеры показывали одинаково) */
+        * {                                            
+            margin: 0;                                 /* Убираем отступы у всех элементов */
+            padding: 0;                                /* Убираем внутренние отступы */
+            box-sizing: border-box;                    /* Чтобы рамки не увеличивали ширину */
+            font-family: 'Segoe UI', Roboto, sans-serif; /* Задаем современный шрифт */
         }
-        .container {
-            background-color: #ffffff;                     /* Белый фон карточки */
-            padding: 40px;                                   /* Внутренние отступы */
-            border-radius: 12px;                             /* Скругленные углы */
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);      /* Легкая тень */
-            text-align: center;                              /* Текст по центру */
-            max-width: 600px;                                /* Ограничение ширины */
-            position: relative;                              /* Для позиционирования полоски */
-            overflow: hidden;                                /* Обрезаем полоску по краям */
+        
+        /* ОБЩИЕ НАСТРОЙКИ ДЛЯ ВСЕЙ СТРАНИЦЫ */
+        body {                                         
+            background-color: #f8f9fc;                 /* Светлый фон */
+            color: #333;                               /* Темно-серый цвет текста */
+            line-height: 1.6;                          /* Расстояние между строками */
         }
-        .container::before {
-            content: "";                                     /* Пустой контент */
-            position: absolute;                              /* Абсолютное позиционирование */
-            top: 0; left: 0;                                 /* Прижимаем к верхнему левому углу */
-            width: 100%; height: 6px;                        /* Ширина 100%, толщина 6px */
-            background-color: #007acc;                     /* Синий цвет */
+        a {                                            
+            text-decoration: none;                     /* Убираем подчеркивание у ссылок */
+            color: inherit;                            /* Ссылки того же цвета, что и текст */
         }
-        .icon {
-            font-size: 50px;                                 /* Размер змеи */
-            margin-bottom: 10px;                             /* Отступ до заголовка */
+
+        /* БЛОК С ЛОГОТИПОМ И МЕНЮ (ВЕРХНЯЯ ПАНЕЛЬ) */
+        .navbar {                                      
+            display: flex;                             /* Выстраиваем элементы в строку */
+            justify-content: space-between;            /* Разносим по краям */
+            align-items: center;                       /* Выравниваем по центру */
+            padding: 20px 50px;                        /* Отступы внутри */
+            background-color: #ffffff;                 /* Белый фон */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);   /* Легкая тень */
         }
-        h1 {
-            color: #1a1a1a;                                /* Черный заголовок */
-            margin-top: 0;                                   /* Без отступа сверху */
-            font-weight: 600;                                /* Жирность */
+        .logo {                                        
+            display: flex;                             
+            align-items: center;                       
+            gap: 10px;                                 /* Расстояние между иконкой и текстом */
+            font-weight: bold;                         /* Жирный текст */
+            font-size: 18px;                           
         }
-        p {
-            color: #666666;                                /* Серый текст */
-            line-height: 1.6;                                /* Межстрочный интервал */
+        .nav-links {                                   
+            display: flex;                             
+            gap: 30px;                                 /* Расстояние между ссылками */
+            font-size: 15px;                           
+            color: #666;                               /* Серый цвет ссылок */
         }
-        .btn {
-            display: inline-block;                           /* Блочно-строчный элемент */
-            margin-top: 20px;                                /* Отступ сверху */
-            padding: 12px 24px;                              /* Отступы внутри кнопки */
-            background-color: #007acc;                     /* Синий фон */
-            color: #ffffff;                                /* Белый текст */
-            text-decoration: none;                           /* Убираем подчеркивание */
-            border-radius: 6px;                              /* Скругленные углы */
-            font-weight: bold;                               /* Жирный текст */
-            transition: background-color 0.3s;               /* Плавная смена цвета */
+        .nav-links a:hover {                           
+            color: #007acc;                            /* Синий цвет при наведении */
         }
-        .btn:hover {
-            background-color: #005999;                     /* Темнеет при наведении */
+
+        /* ГЛАВНЫЙ БЛОК (ЗАГОЛОВОК И КНОПКА) */
+        .hero {                                        
+            display: flex;                             
+            align-items: center;                       
+            justify-content: space-between;            
+            padding: 80px 10%;                         /* Большие отступы */
+            background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%); /* Плавный переход цвета */
+        }
+        .hero-text {                                   
+            max-width: 50%;                            /* Текст занимает половину ширины */
+        }
+        .hero-text h1 {                                
+            font-size: 48px;                           /* Очень крупный заголовок */
+            line-height: 1.2;                          
+            color: #1a1a1a;                            
+            margin-bottom: 20px;                       
+        }
+        .hero-text h1 span {                           
+            color: #6c5ce7;                            /* Фиолетовый акцент */
+        }
+        .hero-text p {                                 
+            font-size: 18px;                           
+            color: #555;                               
+            margin-bottom: 30px;                       
+        }
+        .btn-main {                                    
+            display: inline-block;                     
+            padding: 15px 30px;                        
+            background-color: #6c5ce7;                 /* Фиолетовая кнопка */
+            color: #fff;                               
+            border-radius: 8px;                        /* Скругленные углы */
+            font-weight: 600;                          
+            transition: background 0.3s;               /* Плавная смена цвета */
+        }
+        .btn-main:hover {                              
+            background-color: #5a4bcf;                 /* Темнеет при наведении */
+        }
+        .hero-image {                                  
+            max-width: 45%;                            
+            text-align: center;                        
+        }
+
+        /* БЛОК С ПРЕИМУЩЕСТВАМИ */
+        .features-section {                            
+            padding: 80px 10%;                         
+            text-align: center;                        
+            background-color: #fff;                    
+        }
+        .features-section h2 {                         
+            font-size: 32px;                           
+            margin-bottom: 40px;                       
+            color: #1a1a1a;                            
+        }
+        .features-grid {                               
+            display: grid;                             /* Сетка */
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Колонки подстраиваются под экран */
+            gap: 30px;                                 /* Расстояние между карточками */
+        }
+        .feature-card {                                
+            padding: 20px;                             
+            background-color: #f8f9fc;                 
+            border-radius: 12px;                       
+            transition: transform 0.3s;                /* Плавное движение */
+        }
+        .feature-card:hover {                          
+            transform: translateY(-5px);               /* Карточка немного поднимается */
+        }
+        .feature-icon {                                
+            font-size: 40px;                           
+            margin-bottom: 15px;                       
+        }
+        .feature-card h3 {                             
+            font-size: 18px;                           
+            margin-bottom: 10px;                       
+            color: #1a1a1a;                            
+        }
+        .feature-card p {                              
+            font-size: 14px;                           
+            color: #666;                               
+        }
+
+        /* БЛОК С ПРИМЕРОМ КОДА */
+        .code-section {                                
+            display: flex;                             
+            align-items: center;                       
+            justify-content: space-between;            
+            padding: 80px 10%;                         
+            background-color: #f8f9fc;                 
+        }
+        .code-text {                                   
+            max-width: 45%;                            
+        }
+        .code-text h2 {                                
+            font-size: 32px;                           
+            margin-bottom: 20px;                       
+            color: #1a1a1a;                            
+        }
+        .code-text p {                                 
+            font-size: 16px;                           
+            color: #555;                               
+        }
+        .code-block {                                  
+            max-width: 50%;                            
+            background-color: #1e1e1e;                 /* Темный фон для кода */
+            border-radius: 10px;                       
+            padding: 20px;                             
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);   
+        }
+        .code-block pre {                              
+            color: #d4d4d4;                            
+            font-family: 'Courier New', monospace;     /* Шрифт как в терминале */
+            font-size: 14px;                           
+            overflow-x: auto;                          /* Прокрутка, если код длинный */
+        }
+        .keyword { color: #569cd6; }                   /* Синий для ключевых слов */
+        .string { color: #ce9178; }                    /* Оранжевый для строк */
+        .comment { color: #6a9955; }                   /* Зеленый для комментариев */
+
+        /* САМЫЙ НИЗ СТРАНИЦЫ (КОПИРАЙТ) */
+        .footer {                                      
+            text-align: center;                        
+            padding: 30px;                             
+            background-color: #ffffff;                 
+            border-top: 1px solid #eaeaea;             /* Серая линия сверху */
+            color: #888;                               
+            font-size: 14px;                           
+        }
+
+        /* АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ */
+        @media (max-width: 768px) {                    
+            .hero, .code-section {                     
+                flex-direction: column;                /* Ставим элементы друг под другом */
+                text-align: center;                    
+            }
+            .hero-text, .hero-image, .code-text, .code-block {
+                max-width: 100%;                       
+                margin-bottom: 30px;                   
+            }
+            .navbar {                                  
+                flex-direction: column;                
+                gap: 15px;                             
+            }
         }
     </style>
 </head>
 <body>
- <div class="container">
-        <h1>Генератор паролей на Python от Никиты Шпилькина</h1>
-        <div class="icon">🐍</div>
-        <p>Здесь будет описание проекта и ссылки на него.</p>
-        <a href="https://github.com/Nik-Shpilkin/password-generator" class="btn" target="_blank">Посмотреть код на GitHub</a>
-    </div>
-</body> 
+
+    <header class="navbar">                            <!-- Верхняя панель с логотипом и меню -->
+        <div class="logo">🐍 <span>Nikita Shpilkin</span></div> <!-- Логотип с именем -->
+        <nav class="nav-links">                        <!-- Меню с ссылками -->
+            <a href="#features">Возможности</a>        <!-- Ссылка на блок возможностей -->
+            <a href="#code">Код проекта</a>            <!-- Ссылка на блок с кодом -->
+        </nav>
+        <a href="https://github.com/Nik-Shpilkin/password-generator" class="btn-main" target="_blank" style="padding: 10px 20px; font-size: 14px;">Перейти на GitHub</a> <!-- Кнопка для перехода на GitHub -->
+    </header>
+
+    <section class="hero">                             <!-- Главный блок с текстом и картинкой -->
+        <div class="hero-text">                        <!-- Текстовая часть -->
+            <h1>Генератор <span>паролей</span></h1>    <!-- Заголовок с фиолетовым словом -->
+            <p>Современный и безопасный инструмент для создания надежных паролей. Программа гарантирует наличие выбранных категорий символов, оценивает надежность по 8 критериям и сохраняет историю.</p> <!-- Описание проекта -->
+            <a href="https://github.com/Nik-Shpilkin/password-generator" class="btn-main" target="_blank">Скачать код</a> <!-- Кнопка для скачивания кода -->
+        </div>
+        <div class="hero-image">                       <!-- Блок с картинкой (пока заглушка) -->
+            <div style="background: #e0e7ff; width: 300px; height: 300px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                <span style="font-size: 100px;">🔐</span> <!-- Замок -->
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features-section">   <!-- Блок с преимуществами -->
+        <h2>Почему именно этот генератор?</h2>          <!-- Заголовок блока -->
+        <div class="features-grid">                    <!-- Сетка для карточек -->
+            <div class="feature-card">                 <!-- Карточка 1 -->
+                <div class="feature-icon">🛡️</div>      <!-- Иконка щита -->
+                <h3>Высокая безопасность</h3>          <!-- Название преимущества -->
+                <p>Гарантирует наличие символов из выбранных категорий, исключая уязвимости.</p> <!-- Описание -->
+            </div>
+            <div class="feature-card">                 <!-- Карточка 2 -->
+                <div class="feature-icon">⚙️</div>      <!-- Иконка шестеренки -->
+                <h3>Гибкие настройки</h3>
+                <p>Выбирайте длину (от 4 до 64) и типы символов (буквы, цифры, спецсимволы).</p>
+            </div>
+            <div class="feature-card">                 <!-- Карточка 3 -->
+                <div class="feature-icon">📊</div>      <!-- Иконка графика -->
+                <h3>Анализ надежности</h3>
+                <p>Встроенный анализатор оценивает пароль по 8 критериям и выдает рекомендации.</p>
+            </div>
+            <div class="feature-card">                 <!-- Карточка 4 -->
+                <div class="feature-icon">📜</div>      <!-- Иконка свитка -->
+                <h3>История операций</h3>
+                <p>Все сгенерированные и проверенные пароли сохраняются в текстовый файл.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="code" class="code-section">           <!-- Блок с примером кода -->
+        <div class="code-text">                        <!-- Текстовая часть -->
+            <h2>Чистый и понятный код</h2>
+            <p>Проект написан на Python с использованием модульной архитектуры. Реализована надежная обработка ошибок ввода (try/except) и работа с файловой системой для логирования.</p>
+            <p><strong>Стек технологий:</strong> Python, random, string, datetime, os, try/except.</p>
+        </div>
+        <div class="code-block">                       <!-- Темный блок с кодом -->
+            <pre>
+<span class="comment"># Пример логики из проекта</span>
+<span class="keyword">def</span> generate_password(length, use_lower, ...):
+    pool = ''
+    <span class="keyword">if</span> use_lower:
+        pool += string.ascii_lowercase
+        
+    <span class="comment"># Гарантируем наличие символов</span>
+    required = []
+    <span class="keyword">if</span> use_lower:
+        required.append(random.choice(...))
+        
+    <span class="comment"># Перемешиваем и возвращаем</span>
+    random.shuffle(password_final)
+    <span class="keyword">return</span> <span class="string">"".join(password_final)</span>
+            </pre>
+        </div>
+    </section>
+
+    <footer class="footer">                            <!-- Самый низ страницы -->
+        <p>© 2026 Никита Шпилькин. Разработчик Python.</p> <!-- Копирайт -->
+        <p>Проект создан в учебных целях и для портфолио.</p> <!-- Дополнительная информация -->
+    </footer>
+
+</body>
 </html>
