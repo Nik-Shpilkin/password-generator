@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Демо: Генератор на Python</title>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script> <!-- Подключаем библиотеку для запуска Python -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; } /* Базовый сброс стилей */
+        body { background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; } /* Красивый фон */
+        .container { background: #fff; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); max-width: 500px; width: 100%; position: relative; overflow: hidden; } /* Белая карточка по центру */
+        .container::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 6px; background-color: #6c5ce7; } /* Фиолетовая полоска сверху */
+        h2 { color: #1a1a1a; margin-bottom: 20px; text-align: center; } /* Заголовок */
+        .input-group { margin-bottom: 15px; text-align: left; } /* Блок для поля ввода */
+        label { display: block; margin-bottom: 5px; color: #555; font-size: 14px; } /* Подписи к полям */
+        input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; } /* Поле для ввода числа */
+        .checkbox-group { display: flex; align-items: center; margin-bottom: 10px; } /* Блок для галочек */
+        .checkbox-group input { margin-right: 10px; width: 18px; height: 18px; cursor: pointer; } /* Сама галочка */
+        button { width: 100%; padding: 14px; background-color: #6c5ce7; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.3s; margin-top: 10px; } /* Кнопка */
+        button:hover { background-color: #5a4bcf; } /* Кнопка при наведении */
+        button:disabled { background-color: #ccc; cursor: not-allowed; } /* Кнопка, пока Python грузится */
+        #result { margin-top: 20px; padding: 15px; background: #f4f4f4; border-radius: 8px; text-align: center; font-family: monospace; font-size: 18px; word-break: break-all; min-height: 50px; display: flex; align-items: center; justify-content: center; color: #333; } /* Окошко для вывода пароля */
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #6c5ce7; text-decoration: none; font-size: 14px; } /* Ссылка "Назад" */
+    </style>
+</head>
+<body>
+
+<div class="container"> <!-- Карточка -->
+    <h2>Демо генератора на Python 🐍</h2> <!-- Заголовок -->
+    <p style="text-align: center; color: #666; margin-bottom: 20px; font-size: 14px;">Этот код выполняется прямо в вашем браузере.</p> <!-- Текст-описание -->
+    
+    <div class="input-group"> <!-- Блок ввода длины -->
+        <label>Длина пароля:</label> <!-- Подпись -->
+        <input type="number" id="length" min="4" max="64"> <!-- Поле ввода -->
+    </div>
+    
+    <div class="checkbox-group"> <!-- Блок галочки -->
+        <input type="checkbox" id="lower" checked> <label for="lower" style="margin:0;">Строчные буквы (a-z)</label> <!-- Галочка и текст -->
+    </div>
+    <div class="checkbox-group">
+        <input type="checkbox" id="upper" checked> <label for="upper" style="margin:0;">Заглавные буквы (A-Z)</label>
+    </div>
+    <div class="checkbox-group">
+        <input type="checkbox" id="digits" checked> <label for="digits" style="margin:0;">Цифры (0-9)</label>
+    </div>
+    <div class="checkbox-group">
+        <input type="checkbox" id="symbols" checked> <label for="symbols" style="margin:0;">Спецсимволы (!@#$...)</label>
+    </div>
+    
+    <button id="gen-btn" disabled>Загрузка Python...</button> <!-- Кнопка генерации -->
+    
+    <div id="result">Ожидание загрузки...</div> <!-- Окошко с результатом -->
+
+        <button id="copy-btn" type="button" style="display: none; background-color: #2d3436; margin-top: 10px;">Скопировать пароль 📋</button> <!-- Кнопка копирования пароля -->
+
+    <div id="strength-box" style="margin-top: 12px; padding: 12px; background: #f8f9fc; border-radius: 8px; font-size: 14px; display: none; text-align: left;"></div> <!-- Блок для оценки надежности -->
+    
+    <a href="index.html" class="back-link">← Вернуться на главную</a> <!-- Ссылка обратно на витрину -->
+</div>
+
+<script>
+    let pyodide;                                                                                        // Переменная для хранения библиотеки Pyodide
+    
+    async function init() {                                                                             // Функция, которая запускается при открытии страницы
+        try {                                                                                           // Запускаем блок с проверкой на ошибки при загрузке
+            pyodide = await loadPyodide();                                                              // Загружаем Python в браузер
+            const response = await fetch('logic.py');                                                   // Читаем наш файл с кодом Python
+            if (!response.ok) throw new Error("Файл logic.py не найден");                               // Если файла нет, выдаем ошибку
+            
+            const pythonCode = await response.text();                                                   // Получаем текст кода из файла
+            await pyodide.runPythonAsync(pythonCode);                                                   // Запускаем Python-код
+            
+            const btn = document.getElementById('gen-btn');                                             // Находим кнопку генерации на странице
+            btn.disabled = false;                                                                       // Делаем кнопку активной
+            btn.innerText = "Сгенерировать пароль";                                                     // Меняем текст на кнопке
+            btn.addEventListener('click', generate);                                                    // При клике по кнопке вызываем функцию generate
+
+            const lengthInput = document.getElementById('length');                                      // Находим поле ввода длины пароля
+            lengthInput.addEventListener('keydown', function(event) {                                   // Отслеживаем нажатие клавиш в поле ввода длины
+                if (event.key === 'Enter') {                                                            // Проверяем, нажата ли клавиша Enter
+                    event.preventDefault();                                                             // Отменяем стандартное поведение браузера
+                    generate();                                                                         // Запускаем генерацию пароля
+                }                                                                                       // Закрываем проверку клавиши Enter
+            });                                                                                         // Закрываем обработчик нажатия клавиш
+                        const copyBtn = document.getElementById('copy-btn');                                        // Находим кнопку копирования пароля
+            copyBtn.addEventListener('click', function() {                                              // Отслеживаем нажатие на кнопку копирования
+                const pwdText = document.getElementById('result').innerText;                            // Берем текст сгенерированного пароля
+                navigator.clipboard.writeText(pwdText);                                                 // Копируем пароль в буфер обмена
+                copyBtn.innerText = "Скопировано! ✅";                                                  // Меняем надпись на кнопке для подтверждения
+                setTimeout(function() {                                                                 // Запускаем таймер на 2 секунды
+                    copyBtn.innerText = "Скопировать пароль 📋";                                        // Возвращаем исходный текст кнопки
+                }, 2000);                                                                               // Указываем задержку 2000 миллисекунд (2 сек)
+            });                                                                                         // Закрываем обработчик нажатия
+
+            document.getElementById('result').innerText = "Python готов! Нажмите кнопку.";              // Пишем, что все готово к работе
+        } catch (e) {                                                                                   // Если при загрузке произошла ошибка
+            document.getElementById('result').innerText = "Ошибка: " + e.message;                       // Выводим текст ошибки на экран
+        }                                                                                               // Закрываем блок catch
+    }                                                                                                   // Закрываем функцию init
+    
+    function generate() {                                                                               // Функция, которая срабатывает при нажатии на кнопку или Enter
+        const copyBtn = document.getElementById('copy-btn');                                            // Находим кнопку копирования пароля
+        const resultBox = document.getElementById('result');                                            // Находим окошко для вывода пароля и ошибок
+        const strengthBox = document.getElementById('strength-box');                                    // Находим блок для вывода оценки надежности
+        try {                                                                                           // Запускаем блок с проверкой на возможные ошибки
+            const length = parseInt(document.getElementById('length').value);                           // Берем длину пароля из поля ввода
+            const lower = document.getElementById('lower').checked;                                     // Смотрим, стоит ли галочка на строчных буквах
+            const upper = document.getElementById('upper').checked;                                     // Смотрим, стоит ли галочка на заглавных буквах
+            const digits = document.getElementById('digits').checked;                                   // Смотрим, стоит ли галочка на цифрах
+            const symbols = document.getElementById('symbols').checked;                                 // Смотрим, стоит ли галочка на спецсимволах
+
+            if (isNaN(length) || length < 4 || length > 64) {                                           // Проверяем, введена ли корректная длина (от 4 до 64)
+                resultBox.innerText = "Введите длину (4-64)!";                                          // Выводим подсказку об ошибке
+                resultBox.style.backgroundColor = "#e74c3c";                                            // Делаем фон окошка красным
+                resultBox.style.color = "#ffffff";                                                      // Делаем текст ошибки белым
+                strengthBox.style.display = "none";                                                     // Скрываем блок старой оценки
+                copyBtn.style.display = "none";                                                         // Скрываем кнопку копирования при ошибке
+                return;                                                                                 // Выходим из функции
+            }                                                                                           // Закрываем проверку длины
+
+            pyodide.globals.set("js_length", length);                                                   // Передаем длину в Python
+            pyodide.globals.set("js_lower", lower);                                                     // Передаем параметр строчных букв в Python
+            pyodide.globals.set("js_upper", upper);                                                     // Передаем параметр заглавных букв в Python
+            pyodide.globals.set("js_digits", digits);                                                   // Передаем параметр цифр в Python
+            pyodide.globals.set("js_symbols", symbols);                                                 // Передаем параметр спецсимволов в Python
+
+            // Запускаем генерацию и 8-балльную оценку пароля в Python
+            let rawData = pyodide.runPython(`
+import json                                                                                     # Подключаем модуль для упаковки данных
+pwd = generate_password(js_length, js_lower, js_upper, js_digits, js_symbols)                   # Генерируем пароль через logic.py
+if pwd is None:                                                                                 # Если пароль не удалось создать
+    res = json.dumps(None)                                                                      # Записываем пустой результат
+else:                                                                                           # Если пароль успешно сгенерирован
+    score, problems = check_strength(pwd)                                                       # Считаем баллы и собираем список проблем
+    label = strength_label(score)                                                               # Получаем текстовый статус надежности
+    res = json.dumps({"password": pwd, "score": score, "label": label, "problems": problems})   # Упаковываем все данные в строку JSON
+res                                                                                             # Возвращаем результат в JavaScript
+`);                                                                                             // Завершаем выполнение кода Python
+
+            const data = JSON.parse(rawData);                                                           // Превращаем ответ от Python в объект JS
+
+            if (data === null) {                                                                        // Если Python вернул None (сняты все галочки)
+                resultBox.innerText = "Выберите символы!";                                              // Пишем ошибку в поле результата
+                resultBox.style.backgroundColor = "#e74c3c";                                            // Делаем фон окошка красным
+                resultBox.style.color = "#ffffff";                                                      // Делаем текст ошибки белым
+                strengthBox.style.display = "none";                                                     // Скрываем блок оценки
+                copyBtn.style.display = "none";                                                         // Скрываем кнопку копирования при ошибке
+            } else {                                                                                    // Если пароль успешно сгенерирован
+                resultBox.innerText = data.password;                                                    // Выводим готовый пароль на экран
+                resultBox.style.backgroundColor = "#6c5ce7";                                            // Делаем фон окошка фиолетовым
+                resultBox.style.color = "#ffffff";                                                      // Делаем текст пароля белым
+
+                const cleanLabel = data.label.replace(/[🔴🟡🟢]/g, '').trim();                          // Убираем цветные кружки из текста статуса
+                let recColor = "#ffffff";                                                               // Задаем базовый цвет текста рекомендаций
+
+                if (data.score <= 3) {                                                                  // Если пароль слабый (3 балла и меньше)
+                    strengthBox.style.backgroundColor = "#e74c3c";                                      // Красим фон блока в красный цвет
+                    strengthBox.style.color = "#ffffff";                                                // Делаем текст белым
+                } else if (data.score <= 6) {                                                           // Если пароль средний (от 4 до 6 баллов)
+                    strengthBox.style.backgroundColor = "#f1c40f";                                      // Красим фон блока в желтый цвет
+                    strengthBox.style.color = "#1a1a1a";                                                // Делаем текст темным для читаемости
+                    recColor = "#333333";                                                               // Делаем текст рекомендаций темно-серым
+                } else {                                                                                // Если пароль надежный (7 или 8 баллов)
+                    strengthBox.style.backgroundColor = "#27ae60";                                      // Красим фон блока в зеленый цвет
+                    strengthBox.style.color = "#ffffff";                                                // Делаем текст белым
+                }                                                                                       // Закрываем выбор цвета блока надежности
+
+                let html = `<strong>Надёжность:</strong> ${cleanLabel} (${data.score} из 8)`;           // Формируем строку с баллами надежности
+                if (data.problems.length > 0) {                                                         // Если есть замечания к паролю
+                    html += `<div style="margin-top: 6px; color: ${recColor};">Рекомендации: ${data.problems.join(', ')}</div>`; // Добавляем советы
+                }                                                                                       // Закрываем проверку наличия проблем
+                strengthBox.innerHTML = html;                                                           // Вставляем текст оценки в блок
+                strengthBox.style.display = "block";                                                    // Делаем блок оценки видимым
+                copyBtn.style.display = "block";                                                        // Показываем кнопку копирования пароля
+            }                                                                                           // Закрываем блок else
+        } catch (e) {                                                                                   // Если возникла непредвиденная ошибка
+            resultBox.innerText = "Ошибка JS: " + e.message;                                            // Выводим текст ошибки на экран
+            resultBox.style.backgroundColor = "#e74c3c";                                                // Делаем фон окошка красным
+            resultBox.style.color = "#ffffff";                                                          // Делаем текст ошибки белым
+            strengthBox.style.display = "none"; 
+            copyBtn.style.display = "none";                                                             // Скрываем кнопку копирования при ошибке
+        }                                                                                               // Закрываем блок catch
+    }                                                                                                   // Закрываем функцию generate
+    
+    init();                                                                                             // Запускаем инициализацию при открытии страницы
+</script>                               
+</body>
+</html>

@@ -90,8 +90,6 @@ def check_strength(password):                            # В данную фу�
     else:
         problems.append('Нет пунктуации')                #Проверка на наличие каждого параметра      
 
-
-
     if ' ' in password:                                  
         problems.append('Содержит пробелы')              
     else:                                                
