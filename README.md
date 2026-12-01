@@ -23,4 +23,7 @@
    ```
    ## 🌐 Демо (Сайт-витрина)
 Посмотреть на проект можно здесь: [GitHub Pages](https://nik-shpilkin.github.io/password-generator/)
-Рабочий генератор паролей (Python в браузере): [Запустить демо онлайн 🐍](https://github.iodemo.html)
+
+Рабочий генератор паролей (Python в браузере): [Запустить демо онлайн 🐍](https://nik-shpilkin.github.io/password-generator/demo.html)
+
+
